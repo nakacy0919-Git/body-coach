@@ -1,0 +1,9 @@
+name = "body-coach-sync"
+main = "worker.js"
+compatibility_date = "2026-12-30"
+
+# Create the namespace once:  npx wrangler kv namespace create SYNC_KV
+# then paste the returned id below.
+[[kv_namespaces]]
+binding = "SYNC_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"

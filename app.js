@@ -6,7 +6,7 @@ const fromKey=k=>new Date(`${k}T12:00:00`), shift=(d,n)=>new Date(d.getFullYear(
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initial={logs:[],weights:[],goal:13.1,goalWeight:72,voice:true,readiness:'normal',custom:[],choices:{}};
 let state;try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{state={...initial};}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{toast('保存できませんでした。ブラウザの保存設定をご確認ください。');return false}}
+function persist(){state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state));globalThis.__bcSync?.schedule();return true}catch{toast('保存できませんでした。ブラウザの保存設定をご確認ください。');return false}}
 const ex=(name,seconds,type,instruction,symbol='◈')=>({name,seconds,type,instruction,symbol});
 const warm=ex('ウォームアップ',60,'準備','ゆっくり足踏みをして、肩や腕をほぐします。','↗');
 const cool=ex('クールダウン',60,'整理運動','ゆっくり呼吸し、無理のない範囲で体をほぐします。','≈');
@@ -78,14 +78,14 @@ function field(label,content){return `<div class="field"><label>${label}</label>
 function openModal(title,fields,onSave,button='保存'){$('modalTitle').textContent=title;$('modalFields').innerHTML=fields;$('saveModal').textContent=button;$('modalButtons').classList.toggle('hidden',!onSave);modalSave=onSave;if(!$('modal').open)$('modal').showModal()}
 function closeModal(){if($('modal').open)$('modal').close();modalSave=null}
 function confirmModal(title,note,fn){openModal(title,`<p class="modal-note">${h(note)}</p>`,()=>{fn();return true},'実行する')}
-function addLog(l){const row={id:uniq(),created:Date.now(),...l};state.logs.push(row);if(!persist()){state.logs=state.logs.filter(x=>x.id!==row.id);return false;}render();return true;}
+function addLog(l){const row={id:uniq(),created:Date.now(),updatedAt:Date.now(),...l};state.logs.push(row);if(!persist()){state.logs=state.logs.filter(x=>x.id!==row.id);return false;}render();return true;}
 function markRest(d){if(d>dateKey())return;if(state.logs.some(l=>l.date===d&&l.kind==='rest')){toast('休息日は記録済みです');return;}if(addLog({date:d,kind:'rest',name:'休息日',seconds:0}))toast('休息日を記録しました');}
 function manual(d=dateKey()){openModal('運動を記録',field('日付',`<input name="date" type="date" max="${dateKey()}" required value="${h(d)}">`)+field('種目','<select name="mode"><option value="walk">ウォーキング</option><option value="run">ランニング</option><option value="other">その他の運動</option></select>')+field('運動名（その他の場合）','<input name="name" maxlength="60" placeholder="筋トレ、ストレッチなど">')+field('運動時間（分）','<input name="minutes" type="number" min="0.1" max="600" step="0.1" required value="10">')+field('移動距離（km・任意）','<input name="distance" type="number" min="0" max="1000" step="0.01" placeholder="実測距離が分かる場合のみ">'),f=>{
  const mode=f.get('mode'),name=mode==='walk'?'ウォーキング':mode==='run'?'ランニング':f.get('name').trim()||'運動',raw=f.get('distance'),row={date:f.get('date'),name,seconds:Math.round(Number(f.get('minutes'))*60),kind:'workout'};
  if(mode==='walk'||mode==='run'){row.outdoorMode=mode;row.gpsRequested=false;if(raw!==''&&Number.isFinite(Number(raw))){row.distanceMeters=Math.round(Number(raw)*1000);row.distanceSource='manual';}}
  if(!addLog(row))return false;toast('運動を記録しました');return true;
 })}
-function logWeight(){openModal('体重を記録',field('日付',`<input name="date" type="date" max="${dateKey()}" required value="${dateKey()}">`)+field('体重（kg）','<input name="weight" type="number" min="20" max="400" step="0.1" required placeholder="例：75.0">')+'<p class="modal-note">体重は日々変動します。数値だけでなく、体調や運動習慣も大切にしましょう。</p>',f=>{const d=f.get('date'),kg=Number(f.get('weight'));state.weights=state.weights.filter(w=>w.date!==d);state.weights.push({id:uniq(),date:d,kg});persist();render();toast('体重を記録しました');return true})}
+function logWeight(){openModal('体重を記録',field('日付',`<input name="date" type="date" max="${dateKey()}" required value="${dateKey()}">`)+field('体重（kg）','<input name="weight" type="number" min="20" max="400" step="0.1" required placeholder="例：75.0">')+'<p class="modal-note">体重は日々変動します。数値だけでなく、体調や運動習慣も大切にしましょう。</p>',f=>{const d=f.get('date'),kg=Number(f.get('weight'));state.weights=state.weights.filter(w=>w.date!==d);state.weights.push({id:uniq(),date:d,kg,updatedAt:Date.now()});persist();render();toast('体重を記録しました');return true})}
 function settings(){openModal('コーチ設定',field('長期目標（減量幅のメモ・kg）',`<input name="goal" type="number" min="0" max="100" step="0.1" required value="${h(state.goal)}"><small>0で目標を非表示にします。体重目標の適切さは個人の健康状態によって異なります。</small>`)+field('目標体重（kg）',`<input name="goalWeight" type="number" min="20" max="400" step="0.1" value="${h(state.goalWeight||'')}">`)+field('タイマー音声',`<select name="voice"><option value="yes" ${state.voice?'selected':''}>オン</option><option value="no" ${!state.voice?'selected':''}>オフ</option></select>`)+`<p class="modal-note">記録は端末内に保存されます。</p><button type="button" class="ghost" id="exportData">記録をエクスポート</button>`,f=>{state.goal=Number(f.get('goal'));state.goalWeight=Number(f.get('goalWeight'))||0;state.voice=f.get('voice')==='yes';persist();render();return true});$('exportData').onclick=()=>{const href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=href;a.download=`body-coach-${dateKey()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(href),1000)}}
 function choosePlan(){openModal('今日のメニューを変更',getPlans().map(p=>`<button type="button" class="modal-choice" data-choose="${h(p.id)}"><span class="exercise-symbol">◈</span><span><strong>${h(p.name)}</strong><small>${duration(total(p))} • ${h(p.tag)}</small></span></button>`).join(''),null)}
 function setPlan(id){state.choices[dateKey()]=id;state.readiness='normal';persist();closeModal();navigate('home');toast('今日のメニューを変更しました')}
@@ -119,7 +119,7 @@ function importFromUrl(){
    const kg=Number(w?.kg);
    if(!/^\d{4}-\d{2}-\d{2}$/.test(w?.date||'')||!(kg>=20&&kg<=400))continue;
    state.weights=state.weights.filter(x=>x.date!==w.date);
-   state.weights.push({id:w.id||uniq(),date:w.date,kg});added++;
+   state.weights.push({id:w.id||uniq(),date:w.date,kg,updatedAt:Date.now()});added++;
   }
   for(const l of Array.isArray(data.logs)?data.logs:[]){
    if(!/^\d{4}-\d{2}-\d{2}$/.test(l?.date||'')||!String(l?.name||'').trim())continue;
