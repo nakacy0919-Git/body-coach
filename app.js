@@ -42,7 +42,7 @@ function outdoorModeOf(l){
 }
 function measuredDistance(l){return Number.isFinite(l.distanceMeters)&&l.distanceMeters>=0;}
 function distanceText(l){return measuredDistance(l)?(l.distanceMeters/1000).toFixed(2)+' km':'距離未計測';}
-function distanceStatus(l){return l.distanceSource==='manual'?'手入力':measuredDistance(l)?l.gpsIncomplete?'GPS・一部計測':'GPS計測':l.gpsRequested===false?'時間のみ':l.gpsRequested===true?'GPS未計測':'距離未計測';}
+function distanceStatus(l){return l.distanceSource==='estimated'?'推定値':l.distanceSource==='manual'?'手入力':measuredDistance(l)?l.gpsIncomplete?'GPS・一部計測':'GPS計測':l.gpsRequested===false?'時間のみ':l.gpsRequested===true?'GPS未計測':'距離未計測';}
 function outdoorLogDetails(l){return outdoorModeOf(l)?'・'+distanceText(l)+(measuredDistance(l)?'（'+distanceStatus(l)+'）':''):'';}
 function totalDistance(logs){const known=logs.filter(measuredDistance);return {known:known.length,total:known.reduce((sum,l)=>sum+l.distanceMeters,0),incomplete:logs.some(l=>!measuredDistance(l)||l.gpsIncomplete)};}
 function renderToday(){
@@ -124,16 +124,31 @@ function importFromUrl(){
   for(const l of Array.isArray(data.logs)?data.logs:[]){
    if(!/^\d{4}-\d{2}-\d{2}$/.test(l?.date||'')||!String(l?.name||'').trim())continue;
    const row={id:l.id||uniq(),created:Date.now(),date:l.date,kind:l.kind==='rest'?'rest':'workout',name:String(l.name).slice(0,60),seconds:Math.max(0,Math.round(Number(l.seconds)||0))};
-   if(l.outdoorMode==='walk'||l.outdoorMode==='run'){row.outdoorMode=l.outdoorMode;row.gpsRequested=false;if(Number(l.distanceMeters)>=0&&l.distanceMeters!=null){row.distanceMeters=Math.round(Number(l.distanceMeters));row.distanceSource='manual';}}
-   if(state.logs.some(x=>x.id===row.id||(x.date===row.date&&x.name===row.name&&x.seconds===row.seconds)))continue;
+   if(l.outdoorMode==='walk'||l.outdoorMode==='run'){row.outdoorMode=l.outdoorMode;row.gpsRequested=false;const meters=l.distanceMeters!=null?Number(l.distanceMeters):l.distanceKm!=null?Number(l.distanceKm)*1000:NaN;if(Number.isFinite(meters)&&meters>=0){row.distanceMeters=Math.round(meters);row.distanceSource=l.estimated?'estimated':'manual';row.gpsIncomplete=false;}}
+   // replace:true corrects an existing same-day entry (e.g. a walking log
+   // whose GPS distance was wrong) instead of adding a duplicate. Pace and
+   // speed are derived from seconds/distanceMeters, so they fix themselves.
+   if(l.replace){const before=state.logs.length;state.logs=state.logs.filter(x=>!(x.date===row.date&&(row.outdoorMode?outdoorModeOf(x)===row.outdoorMode:x.name===row.name)));if(state.logs.length!==before)added++;}
+   const dup=state.logs.find(x=>x.id===row.id||(x.date===row.date&&x.name===row.name&&x.seconds===row.seconds));
+   if(dup){Object.assign(dup,row,{id:dup.id,created:dup.created});added++;continue;}
    state.logs.push(row);added++;
   }
-  if(added)persist();
+  persist();
   history.replaceState(null,'',location.pathname+location.hash);
   return added;
  }catch{return 0}
 }
+
+// Update button: home-screen web apps can keep serving a cached copy, so
+// clear Cache Storage / Service Workers and reload cache-busted.
+async function forceUpdate(){
+ try{toast('最新版を読み込んでいます…')}catch{}
+ try{if('caches' in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)))}}catch{}
+ try{if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(async r=>{try{await r.update()}catch{} try{await r.unregister()}catch{}}))}}catch{}
+ const url=new URL(location.href);url.searchParams.delete('add');url.searchParams.set('v',Date.now().toString(36));location.replace(url.toString());
+}
 const importedCount=importFromUrl();
+$('updateBtn')?.addEventListener('click',forceUpdate);
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));$('topDate').textContent=new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short'}).format(new Date());navigate(location.hash.slice(1)||'home');if(importedCount)toast(`チャットの記録を${importedCount}件取り込みました`);
 
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{state={...initial,...JSON.parse(e.newValue)};render()}catch{}}});
