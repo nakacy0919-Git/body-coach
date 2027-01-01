@@ -136,6 +136,9 @@ document.getElementById('syncBtn')?.addEventListener('contextmenu',e=>{e.prevent
 window.addEventListener('focus',()=>schedule(800));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(800);});
 setStatus(statusText());
+// GitHub records.json is the default sharing path; keep the Cloudflare sync
+// UI out of the way unless it has been configured on this device.
+if(!configured()){const b=document.getElementById('syncBtn');if(b)b.style.display='none';const st=document.getElementById('syncStatus');if(st)st.style.display='none';}
 globalThis.__bcSync={schedule,syncNow,openSyncSettings};
 if(configured())schedule(1200);
 })();

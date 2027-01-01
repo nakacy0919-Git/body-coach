@@ -109,10 +109,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 // the URL. Nothing is uploaded; the data only travels in the link itself.
 // Example: {"goalWeight":72,"weights":[{"date":"2027-01-01","kg":85.1}],
 //           "logs":[{"date":"2027-01-01","name":"腕立て伏せ 20回","seconds":0}]}
-function importFromUrl(){
+function mergeRecords(data,authoritative){
  try{
-  const raw=new URLSearchParams(location.search).get('add');if(!raw)return 0;
-  const data=JSON.parse(raw);let added=0;
+  let added=0;
   if(Number(data.goalWeight)>0)state.goalWeight=Number(data.goalWeight);
   if(Number(data.goal)>0)state.goal=Number(data.goal);
   for(const w of Array.isArray(data.weights)?data.weights:[]){
@@ -128,15 +127,36 @@ function importFromUrl(){
    // replace:true corrects an existing same-day entry (e.g. a walking log
    // whose GPS distance was wrong) instead of adding a duplicate. Pace and
    // speed are derived from seconds/distanceMeters, so they fix themselves.
-   if(l.replace){const before=state.logs.length;state.logs=state.logs.filter(x=>!(x.date===row.date&&(row.outdoorMode?outdoorModeOf(x)===row.outdoorMode:x.name===row.name)));if(state.logs.length!==before)added++;}
+   if(l.replace||authoritative){const before=state.logs.length;state.logs=state.logs.filter(x=>!(x.date===row.date&&(row.outdoorMode?outdoorModeOf(x)===row.outdoorMode:x.name===row.name)));if(state.logs.length!==before)added++;}
    const dup=state.logs.find(x=>x.id===row.id||(x.date===row.date&&x.name===row.name&&x.seconds===row.seconds));
    if(dup){Object.assign(dup,row,{id:dup.id,created:dup.created});added++;continue;}
    state.logs.push(row);added++;
   }
   persist();
+  return added;
+ }catch{return 0}
+}
+function importFromUrl(){
+ try{
+  const raw=new URLSearchParams(location.search).get('add');if(!raw)return 0;
+  const added=mergeRecords(JSON.parse(raw),false);
   history.replaceState(null,'',location.pathname+location.hash);
   return added;
  }catch{return 0}
+}
+// GitHub records: data/records.json in this repo is the shared source of
+// truth (Russell commits chat-reported records there). Fetch cache-busted
+// on load/focus so PC and iPhone show the same records. GitHub entries win
+// over same date+name local entries; local-only entries are kept.
+let lastRecordsFetch=0;
+async function fetchGithubRecords(){
+ const now=Date.now();if(now-lastRecordsFetch<30000)return;lastRecordsFetch=now;
+ try{
+  const res=await fetch('data/records.json?v='+now.toString(36),{cache:'no-store'});
+  if(!res.ok)return;
+  const added=mergeRecords(await res.json(),true);
+  if(added)render();
+ }catch{}
 }
 
 // Update button: home-screen web apps can keep serving a cached copy, so
@@ -148,8 +168,9 @@ async function forceUpdate(){
  const url=new URL(location.href);url.searchParams.delete('add');url.searchParams.set('v',Date.now().toString(36));location.replace(url.toString());
 }
 const importedCount=importFromUrl();
+fetchGithubRecords();
 $('updateBtn')?.addEventListener('click',forceUpdate);
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));$('topDate').textContent=new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short'}).format(new Date());navigate(location.hash.slice(1)||'home');if(importedCount)toast(`チャットの記録を${importedCount}件取り込みました`);
 
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{state={...initial,...JSON.parse(e.newValue)};render()}catch{}}});
-window.addEventListener('focus',()=>{try{const saved=localStorage.getItem(KEY);if(saved){state={...initial,...JSON.parse(saved)};render()}}catch{}});
+window.addEventListener('focus',()=>{try{const saved=localStorage.getItem(KEY);if(saved){state={...initial,...JSON.parse(saved)};render()}}catch{} fetchGithubRecords();});
