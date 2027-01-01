@@ -1,0 +1,66 @@
+/* Dashboard: one-screen home + bottom tab bar (loaded last) */
+.dash-hidden{display:none!important}
+.home-page{display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto;width:100%}
+.dash-weight{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;align-items:stretch;padding:16px 18px}
+.dash-w-main strong{display:block;font-size:44px;line-height:1.05;letter-spacing:-1.5px}
+.dash-w-main strong small,.dash-w-goal strong small,.dash-w-remain strong small{font-size:15px;color:var(--muted);letter-spacing:0}
+.dash-w-date{color:var(--muted);font-size:11px}
+.dash-w-goal,.dash-w-remain{background:#141a1e;border:1px solid var(--border);border-radius:12px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.dash-w-goal span,.dash-w-remain span{font-size:11px;color:var(--muted);font-weight:700}
+.dash-w-goal strong,.dash-w-remain strong{font-size:30px;line-height:1.1;letter-spacing:-1px}
+.dash-w-remain strong{color:var(--lime)}
+.dash-w-goal small,.dash-w-remain small{color:var(--muted);font-size:10px}
+.dash-progress{grid-column:1/-1;height:8px;background:#242c31;border-radius:99px;overflow:hidden}
+.dash-progress i{display:block;height:100%;width:0;background:var(--lime);border-radius:99px;transition:width .5s}
+.home-page .daily-panel{margin:0;padding:14px 16px;display:flex;flex-direction:column;min-height:0}
+.home-page .daily-head{margin-bottom:10px}
+.home-page .daily-modes,.home-page .daily-note{display:none}
+.home-page .daily-metrics{margin-bottom:8px}
+.home-page .daily-list{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.dash-actions{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+.dash-actions .primary{min-height:56px;font-size:15px;border-radius:13px}
+.dash-action{display:flex;align-items:center;gap:10px;background:#1b2227;border:1px solid #38443d;border-radius:13px;padding:10px 14px;text-align:left;min-height:56px}
+.dash-action b{font-size:22px;color:var(--lime);font-style:italic}
+.dash-action span{font-weight:750;font-size:14px}
+.dash-action small{display:block;color:var(--muted);font-size:10px;font-weight:600}
+/* plan panel now lives on the training page */
+#trainingPage .plan-panel{margin-bottom:16px}
+@media(min-width:851px){
+  body.page-home main{height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:18px}
+  body.page-home .home-page{flex:1;min-height:0}
+  body.page-home .daily-panel{flex:1}
+  body.page-home footer{display:none}
+}
+@media(max-width:850px){
+  /* bottom tab bar */
+  .side{z-index:20;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .side nav{gap:2px}
+  .side nav button{border-radius:11px;padding:6px 2px!important;gap:2px;font-size:10px;font-weight:700}
+  .side nav button .icon{font-size:20px;width:auto}
+  .side nav button.active{background:#293a1b;border-top:0;color:var(--lime)}
+  main{padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+  .top{margin-bottom:10px}
+  .top .eyebrow{display:none}
+  .top h1{font-size:20px;margin-top:0}
+  #syncStatus{display:none}
+  /* one-screen home: header + weight + today + actions fit; list scrolls inside */
+  body.page-home main{height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  body.page-home .home-page{flex:1;min-height:0;gap:9px}
+  body.page-home .daily-panel{flex:1}
+  body.page-home footer{display:none}
+  .dash-weight{padding:12px 14px;gap:8px}
+  .dash-w-main strong{font-size:36px}
+  .dash-w-goal strong,.dash-w-remain strong{font-size:23px}
+  .dash-w-goal,.dash-w-remain{padding:8px 10px}
+  .home-page .daily-panel{padding:12px}
+  .dash-actions{gap:8px}
+  .dash-actions .primary{min-height:52px;font-size:13px;padding:8px}
+  .dash-action{min-height:52px;padding:8px 10px;gap:7px}
+  .dash-action span{font-size:12px}
+  .dash-action b{font-size:18px}
+}
+@media(max-width:380px){
+  .dash-w-main strong{font-size:31px}
+  .dash-w-goal strong,.dash-w-remain strong{font-size:20px}
+  .dash-action small{display:none}
+}
