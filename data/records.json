@@ -1,0 +1,34 @@
+{
+  "goalWeight": 72,
+  "weights": [
+    {
+      "date": "2027-01-01",
+      "kg": 85.1
+    }
+  ],
+  "logs": [
+    {
+      "date": "2027-01-01",
+      "name": "懸垂 6回",
+      "seconds": 0
+    },
+    {
+      "date": "2027-01-01",
+      "name": "V字腹筋 20回",
+      "seconds": 0
+    },
+    {
+      "date": "2027-01-01",
+      "name": "腕立て伏せ 20回",
+      "seconds": 0
+    },
+    {
+      "date": "2027-01-01",
+      "name": "ウォーキング",
+      "seconds": 1764,
+      "outdoorMode": "walk",
+      "distanceKm": 2.3,
+      "estimated": true
+    }
+  ]
+}
