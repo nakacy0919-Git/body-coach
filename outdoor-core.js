@@ -13,7 +13,7 @@ function positionPoint(p){
   return {lat:c.latitude,lng:c.longitude,accuracy:c.accuracy,time:p?.timestamp,speed:typeof c.speed==='number'&&Number.isFinite(c.speed)&&c.speed>=0?c.speed:null};
 }
 class DistanceTracker{
-  constructor(mode){this.mode=mode;this.distance=0;this.hasFix=false;this.anchor=null;this.lastTime=null;this.lastAccuracy=null;this.incomplete=false;}
+  constructor(mode){this.mode=mode;this.distance=0;this.hasFix=false;this.hasMeasurement=false;this.anchor=null;this.lastTime=null;this.lastAccuracy=null;this.incomplete=false;}
   breakSegment(incomplete=true){this.anchor=null;this.lastTime=null;if(incomplete)this.incomplete=true;}
   add(p,now=Date.now()){
     const x=positionPoint(p);
@@ -33,12 +33,12 @@ class DistanceTracker{
     const threshold=Math.max(3,Math.min(14,(x.accuracy+this.anchor.accuracy)*.45));
     const speedLimit=this.mode==='walk'?4.5:12;
     // Suppress stationary jitter and implausibly large position jumps.
-    if(x.speed!==null&&x.speed<.35&&movement<threshold*1.8)return {status:'stationary',accuracy:x.accuracy};
-    if(movement<threshold)return {status:'stationary',accuracy:x.accuracy};
+    if(x.speed!==null&&x.speed<.35&&movement<threshold*1.8){this.hasMeasurement=true;return {status:'stationary',accuracy:x.accuracy};}
+    if(movement<threshold){this.hasMeasurement=true;return {status:'stationary',accuracy:x.accuracy};}
     if(elapsed<=0||movement>speedLimit*elapsed+Math.max(8,x.accuracy+this.anchor.accuracy)){
       this.breakSegment(true);this.anchor=x;this.lastTime=x.time;return {status:'jump',accuracy:x.accuracy};
     }
-    this.distance+=movement;this.anchor=x;
+    this.hasMeasurement=true;this.distance+=movement;this.anchor=x;
     return {status:'moving',accuracy:x.accuracy,distance:this.distance};
   }
 }
