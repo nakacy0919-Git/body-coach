@@ -138,7 +138,17 @@ function importFromUrl(){
   return added;
  }catch{return 0}
 }
+
+// Update button: home-screen web apps can keep serving a cached copy, so
+// clear Cache Storage / Service Workers and reload cache-busted.
+async function forceUpdate(){
+ try{toast('最新版を読み込んでいます…')}catch{}
+ try{if('caches' in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)))}}catch{}
+ try{if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(async r=>{try{await r.update()}catch{} try{await r.unregister()}catch{}}))}}catch{}
+ const url=new URL(location.href);url.searchParams.delete('add');url.searchParams.set('v',Date.now().toString(36));location.replace(url.toString());
+}
 const importedCount=importFromUrl();
+$('updateBtn')?.addEventListener('click',forceUpdate);
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));$('topDate').textContent=new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short'}).format(new Date());navigate(location.hash.slice(1)||'home');if(importedCount)toast(`チャットの記録を${importedCount}件取り込みました`);
 
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{state={...initial,...JSON.parse(e.newValue)};render()}catch{}}});
