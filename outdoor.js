@@ -37,14 +37,14 @@ async function requestWake(){
  try{const lock=await navigator.wakeLock.request('screen');if(gen!==wakeGeneration||!session?.running||document.hidden){await lock.release();return;}wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null;});}catch{}
 }
 function startGPS(){
- const s=session;if(!s||!s.running||!s.gps||document.hidden)return;
+ const s=session;if(!s||!s.running||!s.gps)return;
  stopGPS();s.tracker.breakSegment(false);
  if(!window.isSecureContext||!navigator.geolocation){gpsStatus('error','GPS利用不可','HTTPSまたは対応ブラウザが必要です。時間のみ記録します。');s.tracker.incomplete=true;return;}
  gpsStatus('waiting','GPS取得中','屋外の開けた場所でGPSが安定するまでお待ちください。');
  const gen=watchGeneration;
  try{
  watchId=navigator.geolocation.watchPosition(p=>{
-   if(!session||session!==s||gen!==watchGeneration||!s.running||document.hidden)return;
+   if(!session||session!==s||gen!==watchGeneration||!s.running)return;
    const hadFix=s.tracker.hasFix;
    const result=s.tracker.add(p);
    if(!hadFix&&s.tracker.hasFix&&elapsed(s)>10000)s.tracker.incomplete=true;
@@ -59,15 +59,15 @@ function startGPS(){
    if(!session||session!==s||gen!==watchGeneration)return;
    s.tracker.breakSegment(true);
    if(e.code===1){stopGPS();gpsStatus('error','位置情報の許可が必要です','設定で位置情報を許可して再接続するか、時間のみ計測を続けてください。');}
-   else gpsStatus('error','GPS接続待ち','位置情報を取得できませんでした。時間計測は継続中です。');
+   else{gpsStatus('error','GPS接続待ち','位置情報を取得できませんでした。自動で再接続します。');setTimeout(()=>{if(session===s&&s.running&&s.gps)startGPS();},5000);}
    checkpoint(true);
- },{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+ },{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
  }catch{stopGPS();s.tracker.breakSegment(true);gpsStatus('error','GPS利用不可','時間のみ計測します。');}
 }
 function tick(){
  if(!session)return;
  const s=session;
- if(s.running&&s.gps&&!document.hidden&&s.gpsStatus==='good'&&s.lastFixAt&&Date.now()-s.lastFixAt>20000){s.tracker.breakSegment(true);gpsStatus('waiting','GPS更新待ち','位置情報の更新が途切れています。時間計測は継続中です。');}
+ if(s.running&&s.gps&&!document.hidden&&s.gpsStatus==='good'&&s.lastFixAt&&Date.now()-s.lastFixAt>45000){s.tracker.breakSegment(true);gpsStatus('waiting','GPS更新待ち','位置情報の更新が途切れています。時間計測は継続中です。');}
  if(s.running&&s.goal&&!s.goalReached&&elapsed(s)>=s.goal*60000){s.goalReached=true;toast('設定した運動時間に到達しました。');}
  draw();checkpoint();
 }
@@ -82,7 +82,7 @@ function start(mode,gps,goal,restored=null){
 function setup(mode){
  if(!modes[mode])return;
  if(recovery){openRecovery();return;}
- openModal(modes[mode].name+'の計測',field('計測方式','<select name="gps"><option value="on">GPSで距離も計測</option><option value="off">時間のみ計測</option></select>')+field('目標時間（任意）','<select name="goal"><option value="0">自由計測</option><option value="5">5分</option><option value="10">10分</option><option value="15">15分</option><option value="20">20分</option><option value="30">30分</option><option value="45">45分</option><option value="60">60分</option></select>')+'<p class="modal-note">GPSは開始時に許可を求めます。距離は端末の位置情報から推定し、座標は保存しません。画面を開いて計測してください。</p>',f=>{start(mode,f.get('gps')==='on',Number(f.get('goal')));return true},'計測スタート');
+ openModal(modes[mode].name+'の計測',field('計測方式','<select name="gps"><option value="on">GPSで距離も計測</option><option value="off">時間のみ計測</option></select>')+field('目標時間（任意）','<select name="goal"><option value="0">自由計測</option><option value="5">5分</option><option value="10">10分</option><option value="15">15分</option><option value="20">20分</option><option value="30">30分</option><option value="45">45分</option><option value="60">60分</option></select>')+'<p class="modal-note">GPSは開始時に許可を求めます。距離は端末の位置情報から推定し、座標は保存しません。画面ロックや他アプリ表示中はブラウザによりGPSが止まる場合があります。</p>',f=>{start(mode,f.get('gps')==='on',Number(f.get('goal')));return true},'計測スタート');
 }
 function pause(){
  if(!session?.running)return;
@@ -209,8 +209,11 @@ el('outdoorFinish').onclick=finish;el('outdoorExit').onclick=exit;
 el('outdoorRetry').onclick=()=>{if(session?.running){session.tracker.breakSegment(true);startGPS();}};
 document.addEventListener('visibilitychange',()=>{
  if(!session)return;
- if(document.hidden){if(session.running&&session.gps){stopGPS();session.tracker.breakSegment(true);gpsStatus('waiting','GPS中断','画面が非表示の間の移動は計測されません。');}releaseWake();checkpoint(true);}
- else if(session.running){if(session.gps)startGPS();requestWake();tick();}
+ // Keep watchPosition alive while hidden: stopping it guaranteed lost
+ // distance on every screen lock / app switch. Browsers may still throttle
+ // updates in the background, which the tracker treats as a gap.
+ if(document.hidden){releaseWake();checkpoint(true);}
+ else if(session.running){if(session.gps&&watchId===null)startGPS();requestWake();tick();}
 });
 window.addEventListener('pagehide',()=>{if(session?.running&&session.gps)session.tracker.breakSegment(true);checkpoint(true);stopGPS();releaseWake();});
 window.addEventListener('pageshow',e=>{if(e.persisted&&session?.running){if(session.gps)startGPS();requestWake();tick();}});
