@@ -165,3 +165,5 @@ input,select,textarea{background:#f7faf8!important;color:#19372e!important;borde
 }
 @media(max-width:360px){.side nav button{font-size:8px}.bb-body-layout{gap:4px}.bb-region span{font-size:10px}.bb-region b{font-size:10px}.bb-brain-totals>div{padding:8px 5px}.bb-brain-totals strong{font-size:21px}.bb-brain-totals>div>span{font-size:9px}}
 @media(max-width:850px){.side nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}.side nav button .icon{width:auto}}
+#modal .field label,.field label{color:#3d5f50;font-weight:700}
+#modal .field small{color:#637970}
