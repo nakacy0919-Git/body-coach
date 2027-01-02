@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),C=require('./coach-core'),P=require('./progress-core');
+const logs=[{date:'2027-01-02',kind:'workout',name:'スクワット 52回',seconds:0},{date:'2027-01-02',kind:'workout',name:'腕立て伏せ 20回',seconds:0},{date:'2027-01-01',kind:'workout',name:'懸垂 6回',seconds:0},{date:'2027-01-01',kind:'workout',name:'V字腹筋 20回',seconds:0},{date:'2027-01-02',kind:'workout',name:'全身トレーニング',seconds:300,segments:[{name:'壁プランク',seconds:18},{name:'スクワット',seconds:5}]},{date:'2027-01-02',kind:'workout',name:'その他 3回',seconds:0},{date:'2027-01-02',kind:'workout',name:'ウォーキング',seconds:1200}];
+const b=C.bodyStats(logs,P);
+assert.equal(b.regions.legs.reps,52);assert.equal(b.regions.legs.seconds,5);assert.equal(b.regions.chest.reps,20);
+assert.equal(b.regions.back.reps,6);assert.equal(b.regions.core.reps,20);assert.equal(b.regions.core.seconds,18);
+assert.equal(b.regions.arms.reps,0);assert.ok(b.regions.arms.support.has('腕立て伏せ'));assert.equal(b.strengthDays,2);assert.equal(b.unknown,3);
+assert.equal(Object.values(b.regions).reduce((a,v)=>a+v.reps,0),98);
+assert.equal(C.bodyStats([{kind:'workout',name:'全身トレーニング',seconds:300,date:'2027-01-01'}],P).strengthDays,0);
+assert.equal(C.weightTrend([{date:'2027-01-02',kg:85}], '2027-01-02',P).change,null);
+const weights=[['2026-12-22',85],['2026-12-23',85.5],['2026-12-24',85],['2026-12-30',84.5],['2027-01-01',85],['2027-01-02',84.5]].map(([date,kg])=>({date,kg}));
+assert.ok(Math.abs(C.weightTrend(weights,'2027-01-02',P).change+.5)<.001);
+const s=C.studyStats([{date:'2027-01-02',source:'native',language:'英語',seconds:1500},{date:'2027-01-02',source:'copeak',language:'韓国語',seconds:300}]);
+assert.equal(s.seconds,1800);assert.equal(s.sessions,2);assert.equal(s.days,1);assert.equal(s.sources.native,1500);assert.equal(s.languages['韓国語'],300);
+console.log('Body region, actual timed segments, weekly trend, study stats: PASS');
