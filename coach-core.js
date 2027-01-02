@@ -1,0 +1,50 @@
+'use strict';
+/* Body and brain statistics. Region assignment is qualitative, not a measurement of muscle growth. */
+(function(root){
+ const regions={chest:'胸',back:'背中',shoulders:'肩',arms:'腕',core:'体幹',glutes:'臀部',legs:'脚'};
+ const rules=[
+  [/腕立て|push.?up|チェストプレス|ベンチプレス/i,'chest',['arms','shoulders','core']],
+  [/懸垂|チンニング|pull.?up|ローイング|ラットプル/i,'back',['arms','shoulders','core']],
+  [/スクワット|ランジ|レッグプレス|squat|lunge|カーフレイズ/i,'legs',['glutes','core']],
+  [/ヒップヒンジ|デッドリフト|ヒップリフト|ブリッジ|hip hinge|glute bridge/i,'glutes',['legs','core','back']],
+  [/腹筋|プランク|クランチ|レッグレイズ|シットアップ|plank|crunch|sit.?up/i,'core',[]],
+  [/ショルダープレス|サイドレイズ|肩トレ|shoulder press/i,'shoulders',['arms']],
+  [/アームカール|ダンベルカール|トライセプス|ディップス|biceps curl/i,'arms',['shoulders']],
+  [/背筋|バックエクステンション|back extension/i,'back',['glutes','core']]
+ ];
+ const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0?v:0;
+ const normalize=s=>String(s||'').normalize('NFKC');
+ function classify(name){const t=normalize(name);if(/ストレッチ|準備|休憩|クールダウン|ウォームアップ/i.test(t))return null;const rule=rules.find(([r])=>r.test(t));return rule?{primary:rule[1],secondary:rule[2]}:null;}
+ function bodyStats(logs,progress){
+  const result=Object.fromEntries(Object.keys(regions).map(key=>[key,{reps:0,seconds:0,exercises:new Map(),support:new Set(),days:new Set()}]));
+  const strengthDays=new Set();let unknown=0;
+  for(const l of logs){
+   if(l.kind!=='workout')continue;
+   const entries=Array.isArray(l.segments)&&l.segments.length?l.segments.map(s=>({name:s.name,reps:0,seconds:positive(s.seconds)})):[{...progress.exercise(l),seconds:positive(l.seconds)}];
+   for(const e of entries){
+    if(!positive(e.reps)&&!positive(e.seconds))continue;
+    const c=classify(e.name);
+    if(!c){if(positive(e.reps))unknown+=e.reps;continue;}
+    strengthDays.add(l.date);
+    const r=result[c.primary];r.reps+=positive(e.reps);r.seconds+=positive(e.seconds);r.days.add(l.date);
+    const prev=r.exercises.get(e.name)||{name:e.name,reps:0,seconds:0};prev.reps+=positive(e.reps);prev.seconds+=positive(e.seconds);r.exercises.set(e.name,prev);
+    for(const s of c.secondary)result[s].support.add(e.name);
+   }
+  }
+  return {regions:result,strengthDays:strengthDays.size,unknown};
+ }
+ function weightTrend(weights,today,progress){
+  const recent=progress.step(today,-6),older=progress.step(today,-13);
+  const map=new Map(weights.filter(w=>progress.validDate(w.date)&&w.date<=today&&w.date>=older&&positive(w.kg)).map(w=>[w.date,w.kg]));
+  const a=[],b=[];for(const [d,kg] of map)(d>=recent?a:b).push(kg);
+  const avg=arr=>arr.length?arr.reduce((s,v)=>s+v,0)/arr.length:null;
+  return {current:avg(a),previous:avg(b),currentDays:a.length,previousDays:b.length,change:a.length>=3&&b.length>=3?avg(a)-avg(b):null};
+ }
+ function studyStats(logs){
+  const sources={},languages={};let seconds=0,sessions=0;const days=new Set();
+  for(const l of logs){if(!positive(l.seconds))continue;seconds+=l.seconds;sessions++;days.add(l.date);sources[l.source]=(sources[l.source]||0)+l.seconds;languages[l.language]=(languages[l.language]||0)+l.seconds;}
+  return {seconds,sessions,days:days.size,sources,languages};
+ }
+ const api={regions,classify,bodyStats,weightTrend,studyStats};
+ if(typeof module==='object'&&module.exports)module.exports=api;else root.BodyBrainCore=api;
+})(globalThis);
