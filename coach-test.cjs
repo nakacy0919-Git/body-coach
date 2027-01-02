@@ -20,3 +20,7 @@ assert.equal(C.bodyStats([{kind:'workout',date:'2027-01-02',name:'ウォーキ�
 assert.equal(C.bodyStats([{kind:'workout',date:'2027-01-02',name:'休憩',seconds:10,segments:[{name:'休憩',type:'休憩',seconds:10}]}],P).cardioSeconds,0);
 assert.ok(C.volumeShade(C.volumeScore(52,60))>C.volumeShade(C.volumeScore(10,0)));
 console.log('Video timed segments, user-confirmed regions, aerobic minutes, shade: PASS');
+// Imported Copeak rows include reading attempts even when elapsed time was unavailable.
+const imported=C.studyStats([{date:'2027-01-02',source:'copeak',language:'英語',seconds:120,count:5},{date:'2027-01-02',source:'copeak',language:'韓国語',seconds:0,count:2},{date:'2027-01-02',source:'native',language:'英語',seconds:1500}]);
+assert.equal(imported.sessions,8);assert.equal(imported.seconds,1620);assert.equal(imported.days,1);assert.equal(imported.languages['韓国語'],0);
+console.log('Copeak attempts with and without measured duration: PASS');
