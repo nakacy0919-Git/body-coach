@@ -49,11 +49,13 @@
   if(!el)return;const previous=pagers.get(el.id);if(!el.getClientRects().length){if(previous)previous.hidden=true;return;}
   const cards=[...el.children].filter(x=>x.matches(selector)),old=pagers.get(el.id);
   if(!cards.length){if(old)old.hidden=true;return;}
-  el.classList.add('fit-list');const pg=setupPager(el);pg.hidden=false;
+  el.classList.add('fit-list');const pg=setupPager(el);pg.hidden=true;
   for(const card of cards)card.classList.remove('fit-hide');
   // Each list uses its flexible panel height. Find the number of whole
   // rows/cards that actually fit at the current viewport and text size.
-  const bounds=el.getBoundingClientRect();let fit=forced||cards.filter(c=>c.getBoundingClientRect().bottom<=bounds.bottom-1).length;
+  function countFit(){const bounds=el.getBoundingClientRect();return cards.filter(c=>c.getBoundingClientRect().bottom<=bounds.bottom+.5).length;}
+  let fit=forced||countFit();
+  if(fit<cards.length){pg.hidden=false;fit=forced||countFit();}
   fit=Math.max(1,Math.min(cards.length,fit));
   const pages=Math.ceil(cards.length/fit),index=Math.min(pages-1,Math.max(0,pageState.get(el.id)||0));pageState.set(el.id,index);
   cards.forEach((card,i)=>card.classList.toggle('fit-hide',i<index*fit||i>=(index+1)*fit));
