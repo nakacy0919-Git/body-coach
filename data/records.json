@@ -29,6 +29,11 @@
       "outdoorMode": "walk",
       "distanceKm": 2.3,
       "estimated": true
+    },
+    {
+      "date": "2027-01-02",
+      "name": "スクワット 52回",
+      "seconds": 0
     }
   ]
 }
