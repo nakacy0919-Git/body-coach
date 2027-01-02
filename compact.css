@@ -567,3 +567,24 @@ main,body.page-home main{padding-top:8px;gap:6px}
  .home-page[data-home-view="body"] .home-tabs{grid-column:1/-1;grid-row:2}
  .home-page[data-home-view="body"] #homeWorkspace{grid-column:1/-1;grid-row:3}
 }
+/* Final viewport polish: keep the interval readout on one line and the cardio
+   tile beside the last muscle group on small devices. */
+#vsInterval{font-size:15px;white-space:nowrap;line-height:1.35}
+#modalButtons #cancelModal[hidden]{display:none!important}
+@media(max-width:850px){
+ .bb-cardio{grid-column:auto;gap:2px;justify-content:center;min-height:20px}
+ .bb-cardio b{font-size:8px;font-weight:750;flex:none}
+ .bb-cardio .bb-heart{font-size:9px}
+ .bb-cardio strong{font-size:10px}
+ .bb-cardio strong small{font-size:8px;margin-left:0}
+ .bb-cardio .cardio-track{display:none}
+ #planPanel .exercise{min-height:53px}
+}
+@media(min-width:851px){
+ #coachDashboard{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr)}
+ .home-page[data-home-view="brain"] #coachDashboard{grid-template-columns:minmax(0,1fr)}
+ .bb-body-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,.64fr)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .home-page .bb-cardio{grid-column:auto}
+}
