@@ -6,7 +6,7 @@
  const $id=id=>document.getElementById(id);
  const pageState=new Map(),pagers=new Map();
  const config=[
-  ['dailyList','.daily-item,.activity-card'],['exerciseList','.exercise'],['library','.library-card'],['videoSlides','.compact-video',1],
+  ['dailyList','.daily-item,.activity-card'],['exerciseList','.exercise'],['library','.library-card'],
   ['history','.history-row'],['weightHistory','.history-row'],['outdoorHistory','.activity-card'],
   
   ['studyRows','.bb-study-row'],['exerciseBreakdown','.pg-exercise'],['languageRows','.bb-lang-row']
@@ -41,7 +41,7 @@
   let pg=pagers.get(el.id);
   if(pg&&pg.parentNode!==el.parentNode)pg.remove();
   if(!pg||!pg.isConnected){
-   pg=document.createElement('div');pg.className='compact-pager';pg.setAttribute('aria-label','記録のページ切替');pg.innerHTML='<button type="button" data-pager-dir="-1" aria-label="前のページ">‹</button><span aria-live="polite"></span><button type="button" data-pager-dir="1" aria-label="次のページ">›</button>';pg.dataset.pagerFor=el.id;el.after(pg);pagers.set(el.id,pg);
+   pg=document.createElement('div');pg.className='compact-pager';pg.setAttribute('aria-label','記録のページ切替');pg.innerHTML='<button type="button" data-pager-dir="-1" aria-label="前のページ">前</button><span aria-live="polite"></span><button type="button" data-pager-dir="1" aria-label="次のページ">次</button>';pg.dataset.pagerFor=el.id;el.after(pg);pagers.set(el.id,pg);
   }
   return pg;
  }
@@ -69,7 +69,7 @@
    if(d.section&&d.view){sectionView(d.section,d.view);return;}
    if(d.progressPane){progressView=d.progressPane;schedule();return;}
    if(d.pagerDir){const id=b.closest('.compact-pager')?.dataset.pagerFor;if(!id)return;pageState.set(id,(pageState.get(id)||0)+Number(d.pagerDir));schedule();return;}
-   if(b.id==='dayMore'){const info=$id('dayDetail');const texts=[...info.querySelectorAll('strong,p,.bb-calendar-detail>b')].map(x=>x.textContent).filter(Boolean);openModal('選択日の記録',texts.map(t=>'<p class="modal-note">'+h(t)+'</p>').join(''),()=>true,'閉じる');return;}
+   if(b.id==='dayMore'){calendarDayDetails(selected);return;}
    if(b.id==='outdoorInfo'){const p=document.querySelector('.outdoor-privacy p');openModal('GPS計測について','<p class="modal-note">'+h(p?.textContent||'')+'</p>',()=>true,'閉じる');return;}
    if(b.matches('.bb-more')){sectionView('brainPage','progress');}
   }
