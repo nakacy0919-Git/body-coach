@@ -110,3 +110,16 @@ body.page-home .daily-panel{flex:none;min-height:0}
  .home-page .dash-w-remain small,.home-page .dash-w-goal small{font-size:9px}
 }
 @media(max-width:360px){.home-page .dash-action{gap:4px}.home-page .dash-action b{font-size:14px}.home-page .dash-action span{font-size:10px}.pg-card-head h3{font-size:13px}.pg-seg button{padding:5px}.pg-metrics button{font-size:10px}.pg-total>span{font-size:10px}}
+
+/* Keep the graph directly below the today's metrics, with the detailed journal
+   following it so even a busy day's records cannot push the chart off the page. */
+.home-page .daily-metrics{margin-bottom:0}
+.home-page .daily-metric p{margin:0}
+.home-page .daily-metric strong{margin:5px 0 2px}
+.home-page .pg-today-log{padding:12px 16px;background:#171e22;border-color:#415442}
+.home-page .pg-today-log .daily-list-head{border-top:0;padding:0;margin:0 0 10px}
+.home-page .pg-today-log .daily-note:empty{display:none}
+.pg-trend{align-self:start}
+.pg-total .pg-total-note{display:block;white-space:normal;font-size:9px;color:#a4b3ac;margin-top:5px}
+@media(min-width:851px){.home-page .daily-panel{padding:12px 16px}.home-page .daily-metric{padding:9px 11px}.home-page .daily-metric strong{font-size:32px}.home-page .daily-head{margin-bottom:7px}}
+@media(max-width:850px){.home-page .pg-today-log{padding:12px}.home-page .daily-metric strong{margin:3px 0 1px}.home-page .daily-metric p{font-size:10px}.pg-head-icon{width:32px;height:32px;font-size:22px}.pg-head{margin-bottom:9px}}
