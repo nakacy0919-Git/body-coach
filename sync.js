@@ -78,7 +78,8 @@ function mergePayloads(local,remote){
  const customMap=new Map();
  for(const c of [...(remote.state.custom||[]),...(local.state.custom||[])])if(c&&c.id)customMap.set(c.id,c);
  const base=(remote.updatedAt||0)>(local.updatedAt||0)?remote.state:local.state;
- const mergedState={...base,logs,weights,custom:[...customMap.values()]};
+ const habits=globalThis.BodyHabitCore?.merge(local.state.habits,remote.state.habits);
+ const mergedState={...base,logs,weights,custom:[...customMap.values()],...(habits?{habits}:{})};
  return {version:1,updatedAt:Math.max(local.updatedAt||0,remote.updatedAt||0,Date.now()),state:mergedState,tombstones:tomb};
 }
 async function syncNow(manual){
@@ -142,3 +143,4 @@ if(!configured()){const b=document.getElementById('syncBtn');if(b)b.style.displa
 globalThis.__bcSync={schedule,syncNow,openSyncSettings};
 if(configured())schedule(1200);
 })();
+
