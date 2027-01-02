@@ -68,7 +68,8 @@
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(b){const d=b.dataset;
    if(d.homeView){homeView(d.homeView);return;}
-   if(d.section&&d.view){sectionView(d.section,d.view);return;}
+   if(d.trainingView){if(d.trainingView!=='walkrun'){sectionView('trainingPage',d.trainingView);navigate('training');}return;}
+   if(d.section&&d.view){if(d.section==='trainingPage'&&d.view==='walkrun'){navigate('outdoor');return;}sectionView(d.section,d.view);return;}
    if(d.progressPane){progressView=d.progressPane;schedule();return;}
    if(d.pagerDir){const id=b.closest('.compact-pager')?.dataset.pagerFor;if(!id)return;pageState.set(id,(pageState.get(id)||0)+Number(d.pagerDir));schedule();return;}
    if(b.id==='dayMore'){calendarDayDetails(selected);return;}
