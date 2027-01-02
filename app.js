@@ -65,7 +65,7 @@ function renderToday(){
  const dist=mode? `<div class="daily-item-distance"><strong>${distanceText(l)}</strong><small>${distanceStatus(l)}</small></div>`:'';
  return `<article class="daily-item"><div class="daily-item-icon">${mark}</div><div class="daily-item-name"><strong>${h(logTitle(l))}</strong><small>${l.kind==='rest'?'休息を記録':logDuration(l)+(l.partial?' ・ 途中終了':'')}${l.created?' ・ '+new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(l.created)):''}</small></div>${dist}${mode?`<button class="ghost daily-edit" data-edit-distance="${h(l.id)}">${measuredDistance(l)?'距離編集':'距離入力'}</button>`:''}</article>`;
  }).join(''):'<div class="daily-empty"><div class="daily-empty-icon">◷</div><div><strong>今日の運動はまだ記録されていません</strong><p>運動を終了すると、ここに時間と距離が表示されます。</p></div></div>';
- $('dailyNote').textContent=out.some(l=>!measuredDistance(l))?'距離未計測の運動は合計距離に含めていません。実測値が分かる場合は距離入力から追加できます。':total.incomplete?'GPS未取得区間がある距離は参考値です。':'記録はこのブラウザに保存されます。';
+ $('dailyNote').textContent=out.some(l=>!measuredDistance(l))?'距離未計測の運動は合計距離に含めていません。実測値が分かる場合は距離入力から追加できます。':total.incomplete?'GPS未取得区間がある距離は参考値です。':'';
  globalThis.renderPendingOutdoor?.();
 }
 function editDistance(id){
