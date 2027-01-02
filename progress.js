@@ -4,10 +4,10 @@
  if(!C||!mount)return;
  let range='7',metric='reps',chartMode='cumulative';
  const metrics={
-  reps:{name:'筋トレ回数',unit:'回',color:'#c5ff36',get:s=>s.reps,known:s=>s.reps>0},
-  seconds:{name:'運動時間',unit:'分',color:'#ffbf69',get:s=>s.seconds/60,known:s=>s.timed>0},
-  distance:{name:'移動距離',unit:'km',color:'#5ed7eb',get:s=>s.distance/1000,known:s=>s.distanceCount>0},
-  sessions:{name:'運動記録',unit:'件',color:'#ad9bff',get:s=>s.sessions,known:s=>s.sessions>0}
+  reps:{name:'筋トレ回数',unit:'回',color:'#087e69',get:s=>s.reps,known:s=>s.reps>0},
+  seconds:{name:'運動時間',unit:'分',color:'#a96016',get:s=>s.seconds/60,known:s=>s.timed>0},
+  distance:{name:'移動距離',unit:'km',color:'#0e7394',get:s=>s.distance/1000,known:s=>s.distanceCount>0},
+  sessions:{name:'運動記録',unit:'件',color:'#6551bd',get:s=>s.sessions,known:s=>s.sessions>0}
  };
  const fmt=(v,key)=>key==='distance'?v.toLocaleString('ja-JP',{minimumFractionDigits:2,maximumFractionDigits:2}):v.toLocaleString('ja-JP',{maximumFractionDigits:key==='seconds'?1:0});
  const short=k=>k.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');
@@ -20,12 +20,12 @@
   const W=360,left=35,right=350,y0=121,y1=12,w=right-left,st=w/Math.max(1,data.length),x=i=>left+st*(i+.5),y=v=>y0-(y0-y1)*v/top;
   const marks=[0,max/2,max], tickAt=new Set([0,values.length-1,Math.floor((values.length-1)/2)]);
   const chartLabels=p.buckets.map((b,i)=>tickAt.has(i)?`<text x="${x(i)}" y="143" text-anchor="middle">${short(b.date)}</text>`:'').join('');
-  const grid=marks.map((v,i)=>`<path d="M${left} ${y(v)}H${right}" stroke="#34423d" stroke-width=".65" stroke-dasharray="3 4"/>${max||i===0?`<text x="29" y="${y(v)+3}" text-anchor="end">${fmt(v,metric)}</text>`:''}`).join('');
+  const grid=marks.map((v,i)=>`<path d="M${left} ${y(v)}H${right}" stroke="#d4e2d8" stroke-width=".65" stroke-dasharray="3 4"/>${max||i===0?`<text x="29" y="${y(v)+3}" text-anchor="end">${fmt(v,metric)}</text>`:''}`).join('');
   let shapes='';
   if(chartMode==='cumulative'){
    const points=[`${left},${y0}`,...values.map((v,i)=>`${x(i)},${y(v)}`),`${right},${y(values.at(-1)||0)}`].join(' ');
-   shapes=`<polygon points="${points} ${right},${y0}" fill="url(#pgArea)"/><polyline points="${points}" fill="none" stroke="${m.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`+values.map((v,i)=>data[i]>0?`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${m.color}" stroke="#18221e" stroke-width="1.2"><title>${short(p.buckets[i].date)} 累計 ${fmt(v,metric)}${m.unit}</title></circle>`:'').join('');
-  }else shapes=values.map((v,i)=>v>0?`<rect x="${x(i)-Math.min(st*.31,13)}" y="${y(v)}" width="${Math.min(st*.62,26)}" height="${y0-y(v)}" rx="2.8" fill="${m.color}"><title>${short(p.buckets[i].date)} ${fmt(v,metric)}${m.unit}</title></rect>`:`<path d="M${x(i)-Math.min(st*.25,10)} ${y0}h${Math.min(st*.5,20)}" stroke="#43504b" stroke-width="2"/>`).join('');
+   shapes=`<polygon points="${points} ${right},${y0}" fill="url(#pgArea)"/><polyline points="${points}" fill="none" stroke="${m.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`+values.map((v,i)=>data[i]>0?`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${m.color}" stroke="#ffffff" stroke-width="1.2"><title>${short(p.buckets[i].date)} 累計 ${fmt(v,metric)}${m.unit}</title></circle>`:'').join('');
+  }else shapes=values.map((v,i)=>v>0?`<rect x="${x(i)-Math.min(st*.31,13)}" y="${y(v)}" width="${Math.min(st*.62,26)}" height="${y0-y(v)}" rx="2.8" fill="${m.color}"><title>${short(p.buckets[i].date)} ${fmt(v,metric)}${m.unit}</title></rect>`:`<path d="M${x(i)-Math.min(st*.25,10)} ${y0}h${Math.min(st*.5,20)}" stroke="#d2dfd7" stroke-width="2"/>`).join('');
   const label=chartMode==='cumulative'?'期間内の累計':p.size===1?'日ごとの量':p.size+'日ごとの量';
   return `<div class="pg-chart-box"><svg class="pg-chart" viewBox="0 0 ${W} 151" role="img" aria-label="${h(m.name)}・${label}・${fmt(m.get(p.summary),metric)}${m.unit}"><defs><linearGradient id="pgArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${m.color}" stop-opacity=".27"/><stop offset="100%" stop-color="${m.color}" stop-opacity=".01"/></linearGradient></defs>${grid}${shapes}${chartLabels}</svg>${!m.known(p.summary)?'<div class="pg-chart-empty">まだこの項目の記録がありません</div>':''}</div><div class="pg-chart-caption"><span><i style="background:${m.color}"></i>${label}</span><span>${short(p.start)} — ${short(p.end)}</span></div><details class="pg-chart-data"><summary>グラフの数値を見る</summary><div>${p.buckets.map((b,i)=>`<span>${short(b.date)}${b.date===b.end?'':'–'+short(b.end)} <b>${m.known(b)||chartMode==='cumulative'&&m.known(p.summary)?fmt(values[i],metric)+m.unit:'—'}</b></span>`).join('')}</div></details>`;
  }
