@@ -53,7 +53,7 @@
  }
  function studyStats(logs){
   const sources={},languages={};let seconds=0,sessions=0;const days=new Set();
-  for(const l of logs){if(!positive(l.seconds))continue;seconds+=l.seconds;sessions++;days.add(l.date);sources[l.source]=(sources[l.source]||0)+l.seconds;languages[l.language]=(languages[l.language]||0)+l.seconds;}
+  for(const l of logs){const sec=positive(l.seconds),count=positive(l.count)||(sec?1:0);if(!count)continue;seconds+=sec;sessions+=count;days.add(l.date);sources[l.source]=(sources[l.source]||0)+sec;languages[l.language]=(languages[l.language]||0)+sec;}
   return {seconds,sessions,days:days.size,sources,languages};
  }
  const api={regions,classify,isCardio,bodyStats,volumeScore,volumeShade,weightTrend,studyStats};
