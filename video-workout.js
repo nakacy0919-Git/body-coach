@@ -5,13 +5,13 @@
  const videos=[
   {id:'wCceRJszohA',name:'4分 全身HIIT',label:'HIIT・20秒／10秒',art:'march',initial:'HIIT（有酸素）',tabata:true},
   {id:'g6K7NRCUBA8',name:'体幹トレーニング',label:'体幹・自重',art:'plank',initial:'体幹トレーニング'},
-  {id:'OzpcgezW4kQ',name:'トレーニング動画2',label:'種目を選択して記録',art:'squat',initial:'未分類の運動'},
-  {id:'-uVgBvG1gYM',name:'トレーニング動画3',label:'種目を選択して記録',art:'push',initial:'未分類の運動'}
+  {id:'OzpcgezW4kQ',name:'4分 腹筋トレーニング',label:'腹筋・HIIT形式',art:'plank',initial:'腹筋'},
+  {id:'-uVgBvG1gYM',name:'7分 腹筋トレーニング',label:'腹筋・体幹',art:'plank',initial:'腹筋'}
  ];
  const moves=['未分類の運動','HIIT（有酸素）','その場足踏み','サイドステップ','スクワット','腕立て伏せ','壁腕立て伏せ','ランジ','マウンテンクライマー','バーピー','ジャンピングジャック','体幹トレーニング','プランク','腹筋','ヒップヒンジ','ヒップリフト','背筋','肩トレ','アームカール','休憩'];
  const grid=$('videoSlides');
  if(!grid)return;
- grid.innerHTML=videos.map((v,i)=>`<button class="video-card" data-video-id="${v.id}" aria-label="${h(v.name)} を開く"><span class="video-thumb photo-${v.art}"><img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.hidden=true"><span class="video-play" aria-hidden="true">▶</span><span class="video-index">${i+1}</span></span><span class="video-card-info"><strong>${h(v.name)}</strong><small>${h(v.label)}</small><span class="video-start-label">動画を見る・記録</span></span></button>`).join('');
+ grid.innerHTML=videos.map((v,i)=>`<button class="video-card" data-video-id="${v.id}" aria-label="${h(v.name)} を開く"><span class="video-thumb photo-${v.art}"><img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="" loading="eager" decoding="async" onerror="this.hidden=true"><span class="video-play" aria-hidden="true">▶</span><span class="video-index">${i+1}</span></span><span class="video-card-info"><strong>${h(v.name)}</strong><small>${h(v.label)}</small><span class="video-start-label">動画を見る・記録</span></span></button>`).join('');
  const dlg=document.createElement('dialog');dlg.id='videoSession';dlg.innerHTML=`
  <div class="video-session-inner"><header class="video-session-head"><div><h2 id="vsTitle"></h2><small id="vsLabel"></small></div><button type="button" class="icon-btn" id="vsClose" aria-label="閉じる">×</button></header>
  <div class="video-frame" id="vsFrame"></div>
